@@ -1,0 +1,2990 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyOS 🎓</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #06070A; --surface: #0B0F17; --card: #0F1623;
+      --border: #1B2638; --accent: #2563EB; --sky: #0EA5E9;
+      --text: #E6EAF2; --muted: #97A3B6; --success: #22C55E;
+      --warn: #F59E0B; --danger: #EF4444;
+      --radius: 12px; --font: 'Syne', sans-serif; --mono: 'DM Mono', monospace;
+    }
+    html, body, #root { height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); }
+    ::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+    button { cursor: pointer; font-family: var(--font); border: none; outline: none; }
+    input, textarea, select { font-family: var(--font); outline: none; }
+    .app { display: flex; height: 100vh; overflow: hidden; }
+    .sidebar { width: 220px; min-width: 220px; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 20px 0; overflow-y: auto; }
+    .sidebar-logo { padding: 0 20px 24px; display: flex; align-items: center; gap: 10px; }
+    .sidebar-logo-icon { width: 32px; height: 32px; background: var(--accent); border-radius: 8px; display: grid; place-items: center; font-size: 16px; }
+    .sidebar-logo-text { font-size: 15px; font-weight: 700; color: var(--text); letter-spacing: -0.3px; }
+    .nav-section { padding: 0 12px; margin-bottom: 8px; }
+    .nav-label { font-size: 10px; font-weight: 600; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; padding: 0 8px 8px; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer; transition: all 150ms; margin-bottom: 2px; user-select: none; }
+    .nav-item:hover { background: var(--card); color: var(--text); }
+    .nav-item.active { background: rgba(37,99,235,0.15); color: var(--accent); }
+    .nav-item .icon { font-size: 16px; width: 20px; text-align: center; }
+    .sidebar-streak { margin: auto 0 0; padding: 12px 20px; }
+    .streak-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .streak-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .streak-val { font-size: 22px; font-weight: 800; color: var(--warn); }
+    .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 12px 24px; display: flex; align-items: center; gap: 12px; min-height: 56px; position: relative; }
+    .topbar-title { font-size: 17px; font-weight: 700; flex: 1; }
+    .search-box { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; min-width: 220px; position: relative; }
+    .search-box input { background: transparent; border: none; color: var(--text); font-size: 13px; width: 100%; }
+    .search-box input::placeholder { color: var(--muted); }
+    .search-dropdown { position: absolute; top: 44px; left: 0; right: 0; background: var(--card); border: 1px solid var(--border); border-radius: 10px; z-index: 200; overflow: hidden; min-width: 320px; box-shadow: 0 8px 32px rgba(0,0,0,0.5); }
+    .search-result-item { padding: 10px 14px; display: flex; gap: 10px; align-items: center; cursor: pointer; border-bottom: 1px solid var(--border); transition: background 150ms; }
+    .search-result-item:hover { background: var(--surface); }
+    .search-result-item:last-child { border-bottom: none; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; transition: all 150ms; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: var(--card); color: var(--text); }
+    .btn-danger { background: rgba(239,68,68,0.15); color: var(--danger); border: 1px solid rgba(239,68,68,0.3); }
+    .btn-danger:hover { background: rgba(239,68,68,0.25); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .content { flex: 1; overflow-y: auto; padding: 24px; }
+    .grid { display: grid; gap: 16px; }
+    .grid-2 { grid-template-columns: repeat(2, 1fr); }
+    .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; transition: border-color 150ms, box-shadow 150ms; }
+    .card:hover { border-color: #2a3a55; box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+    .card-title { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 14px; }
+    .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+    .badge-blue { background: rgba(37,99,235,0.2); color: #60a5fa; }
+    .badge-green { background: rgba(34,197,94,0.2); color: #4ade80; }
+    .badge-warn { background: rgba(245,158,11,0.2); color: #fbbf24; }
+    .badge-danger { background: rgba(239,68,68,0.2); color: #f87171; }
+    .badge-muted { background: rgba(151,163,182,0.1); color: var(--muted); }
+    .task-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; transition: all 150ms; cursor: pointer; }
+    .task-item:hover { border-color: #2a3a55; background: #0d1422; }
+    .task-item.done { opacity: 0.5; }
+    .task-check { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--border); display: grid; place-items: center; flex-shrink: 0; margin-top: 2px; transition: all 150ms; cursor: pointer; }
+    .task-check.checked { background: var(--success); border-color: var(--success); }
+    .task-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+    .task-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .task-meta span { font-size: 11px; color: var(--muted); }
+    .priority-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; margin-top: 6px; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: flex; align-items: center; justify-content: center; z-index: 1000; backdrop-filter: blur(4px); }
+    .modal { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; }
+    .form-group { margin-bottom: 14px; }
+    .form-label { font-size: 12px; font-weight: 600; color: var(--muted); display: block; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .form-input { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; color: var(--text); font-size: 14px; transition: border-color 150ms; }
+    .form-input:focus { border-color: var(--accent); }
+    .form-input::placeholder { color: var(--muted); }
+    select.form-input option { background: var(--surface); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .tabs { display: flex; gap: 4px; background: var(--surface); padding: 4px; border-radius: 10px; margin-bottom: 20px; border: 1px solid var(--border); }
+    .tab { flex: 1; padding: 7px; border-radius: 7px; font-size: 13px; font-weight: 600; color: var(--muted); text-align: center; cursor: pointer; transition: all 150ms; }
+    .tab.active { background: var(--card); color: var(--text); }
+    .pomodoro-ring { position: relative; width: 200px; height: 200px; margin: 0 auto 24px; }
+    .pomodoro-ring svg { transform: rotate(-90deg); }
+    .pomodoro-time { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .pomodoro-time .time { font-size: 42px; font-weight: 800; font-family: var(--mono); color: var(--text); }
+    .pomodoro-time .label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .kanban { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .kanban-col { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .kanban-col-title { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+    .kanban-count { background: var(--card); color: var(--muted); padding: 1px 7px; border-radius: 20px; font-size: 11px; }
+    .prog-bar { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+    .prog-fill { height: 100%; border-radius: 3px; transition: width 600ms ease; }
+    .habit-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; transition: all 150ms; }
+    .habit-check { width: 24px; height: 24px; border-radius: 8px; border: 2px solid var(--border); display: grid; place-items: center; cursor: pointer; flex-shrink: 0; transition: all 150ms; font-size: 14px; }
+    .habit-check.checked { background: var(--success); border-color: var(--success); }
+    .note-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; cursor: pointer; transition: all 150ms; }
+    .note-card:hover { border-color: #2a3a55; }
+    .note-card.pinned { border-color: rgba(37,99,235,0.4); }
+    .chart-bar { display: flex; align-items: flex-end; gap: 6px; height: 80px; }
+    .chart-bar-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; }
+    .chart-bar-fill { width: 100%; background: var(--accent); border-radius: 4px 4px 0 0; opacity: 0.8; min-height: 2px; transition: height 600ms ease; }
+    .chart-bar-label { font-size: 10px; color: var(--muted); font-family: var(--mono); }
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); }
+    .empty-state .emoji { font-size: 40px; margin-bottom: 12px; }
+    .empty-state p { font-size: 14px; }
+    .countdown-chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 700; font-family: var(--mono); }
+    .countdown-urgent { background: rgba(239,68,68,0.15); color: var(--danger); border: 1px solid rgba(239,68,68,0.3); }
+    .countdown-warn { background: rgba(245,158,11,0.15); color: var(--warn); border: 1px solid rgba(245,158,11,0.3); }
+    .countdown-ok { background: rgba(34,197,94,0.15); color: var(--success); border: 1px solid rgba(34,197,94,0.3); }
+    .session-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .session-item:last-child { border-bottom: none; }
+    .gym-type-btn { padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; background: var(--surface); border: 1px solid var(--border); color: var(--muted); cursor: pointer; transition: all 150ms; }
+    .gym-type-btn.active { background: rgba(37,99,235,0.15); border-color: rgba(37,99,235,0.5); color: var(--accent); }
+    .markdown-preview { font-size: 14px; line-height: 1.7; color: var(--text); }
+    .markdown-preview strong { font-weight: 700; }
+    .markdown-preview em { font-style: italic; color: var(--muted); }
+    .quick-add { display: flex; gap: 8px; margin-bottom: 20px; }
+    .quick-add input { flex: 1; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; color: var(--text); font-size: 14px; }
+    .quick-add input:focus { border-color: var(--accent); outline: none; }
+    .filter-bar { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .filter-chip { padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; background: var(--surface); border: 1px solid var(--border); color: var(--muted); cursor: pointer; transition: all 150ms; }
+    .filter-chip.active { background: rgba(37,99,235,0.15); border-color: rgba(37,99,235,0.4); color: var(--accent); }
+    .top-priority-border { border-left: 3px solid var(--accent) !important; }
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .kanban { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script>
+function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
+function _toConsumableArray(r) { return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
+function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
+function _arrayWithoutHoles(r) { if (Array.isArray(r)) return _arrayLikeToArray(r); }
+function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
+function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
+function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
+function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
+function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
+function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t.return && (u = t.return(), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
+function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
+var _React = React,
+  useState = _React.useState,
+  useEffect = _React.useEffect,
+  useRef = _React.useRef,
+  useCallback = _React.useCallback;
+
+// ── STORAGE ──────────────────────────────────────────────────────────────────
+var S = {
+  get: function get(k, fb) {
+    try {
+      var v = localStorage.getItem(k);
+      return v ? JSON.parse(v) : fb;
+    } catch (_unused) {
+      return fb;
+    }
+  },
+  set: function set(k, v) {
+    try {
+      localStorage.setItem(k, JSON.stringify(v));
+    } catch (_unused2) {}
+  }
+};
+
+// ── SEED DATA ─────────────────────────────────────────────────────────────────
+var d = function d(n) {
+  return new Date(Date.now() + n * 864e5).toISOString().split("T")[0];
+};
+var SEED_SUBJECTS = [{
+  id: "s1",
+  name: "Contabilidad General",
+  professor: "Dr. Ramírez",
+  color: "#2563EB",
+  goal: 85,
+  days: "Lun/Mié/Vie"
+}, {
+  id: "s2",
+  name: "Marketing Estratégico",
+  professor: "Mtra. López",
+  color: "#0EA5E9",
+  goal: 90,
+  days: "Mar/Jue"
+}, {
+  id: "s3",
+  name: "Economía Microeconómica",
+  professor: "Dr. Vargas",
+  color: "#22C55E",
+  goal: 80,
+  days: "Lun/Mié"
+}, {
+  id: "s4",
+  name: "Derecho Empresarial",
+  professor: "Lic. Mora",
+  color: "#F59E0B",
+  goal: 75,
+  days: "Mar/Vie"
+}];
+var SEED_TASKS = [{
+  id: "t1",
+  title: "Caso práctico: Análisis financiero",
+  desc: "Empresa XYZ, 5 páginas mínimo",
+  subjectId: "s1",
+  type: "proyecto",
+  priority: 5,
+  deadline: d(2),
+  estimatedMin: 180,
+  status: "pending",
+  tags: ["parcial", "financiero"]
+}, {
+  id: "t2",
+  title: "Lectura: Cap. 4 Kotler",
+  desc: "Segmentación y posicionamiento",
+  subjectId: "s2",
+  type: "lectura",
+  priority: 3,
+  deadline: d(1),
+  estimatedMin: 60,
+  status: "pending",
+  tags: ["marketing"]
+}, {
+  id: "t3",
+  title: "Examen parcial Economía",
+  desc: "Oferta, demanda, elasticidad",
+  subjectId: "s3",
+  type: "examen",
+  priority: 5,
+  deadline: d(5),
+  estimatedMin: 240,
+  status: "pending",
+  tags: ["examen"]
+}, {
+  id: "t4",
+  title: "Resumen: Ley de Sociedades",
+  desc: "Arts. 1-50",
+  subjectId: "s4",
+  type: "tarea",
+  priority: 2,
+  deadline: d(7),
+  estimatedMin: 90,
+  status: "in-progress",
+  tags: []
+}, {
+  id: "t5",
+  title: "Presentación marketing digital",
+  desc: "",
+  subjectId: "s2",
+  type: "proyecto",
+  priority: 4,
+  deadline: d(-1),
+  estimatedMin: 120,
+  status: "pending",
+  tags: ["digital"]
+}, {
+  id: "t6",
+  title: "Ejercicios contabilidad cap.7",
+  desc: "Pág 145-160",
+  subjectId: "s1",
+  type: "tarea",
+  priority: 2,
+  deadline: d(3),
+  estimatedMin: 45,
+  status: "done",
+  tags: []
+}];
+var SEED_NOTES = [{
+  id: "n1",
+  title: "Ecuación Contable Fundamental",
+  content: "**Activo = Pasivo + Capital**\n\nEjemplo:\n- Activos: $500,000\n- Pasivos: $200,000\n- Capital: $300,000\n\nNota: siempre debe cuadrar el balance.",
+  subjectId: "s1",
+  pinned: true,
+  createdAt: new Date().toISOString()
+}, {
+  id: "n2",
+  title: "Las 4P del Marketing",
+  content: "**Producto, Precio, Plaza, Promoción**\n\n- Producto: qué ofrecemos\n- Precio: cuánto cuesta\n- Plaza: dónde se vende\n- Promoción: cómo se comunica",
+  subjectId: "s2",
+  pinned: false,
+  createdAt: new Date().toISOString()
+}, {
+  id: "n3",
+  title: "Elasticidad precio de la demanda",
+  content: "EPD = %ΔQ / %ΔP\n\n- EPD > 1: demanda elástica\n- EPD < 1: demanda inelástica\n- EPD = 1: unitaria",
+  subjectId: "s3",
+  pinned: true,
+  createdAt: new Date().toISOString()
+}];
+var SEED_HABITS = [{
+  id: "h1",
+  name: "Gym",
+  emoji: "🏋️",
+  category: "salud"
+}, {
+  id: "h2",
+  name: "Lectura 30min",
+  emoji: "📚",
+  category: "aprendizaje"
+}, {
+  id: "h3",
+  name: "Agua 2L",
+  emoji: "💧",
+  category: "salud"
+}, {
+  id: "h4",
+  name: "Dormir 8h",
+  emoji: "😴",
+  category: "salud"
+}, {
+  id: "h5",
+  name: "Sin redes 2h",
+  emoji: "📵",
+  category: "focus"
+}];
+
+// ── UTILS ─────────────────────────────────────────────────────────────────────
+var today = function today() {
+  return new Date().toISOString().split("T")[0];
+};
+var uid = function uid() {
+  return Math.random().toString(36).slice(2, 9);
+};
+var fmtTime = function fmtTime(s) {
+  return "".concat(String(Math.floor(s / 60)).padStart(2, "0"), ":").concat(String(s % 60).padStart(2, "0"));
+};
+var fmtDate = function fmtDate(s) {
+  return new Date(s + "T12:00").toLocaleDateString("es-MX", {
+    day: "numeric",
+    month: "short"
+  });
+};
+var daysUntil = function daysUntil(dateStr) {
+  return Math.ceil((new Date(dateStr) - new Date(today())) / 864e5);
+};
+var taskScore = function taskScore(t) {
+  var days = daysUntil(t.deadline);
+  var urgency = days <= 0 ? 10 : days <= 1 ? 8 : days <= 3 ? 6 : days <= 7 ? 4 : 2;
+  return urgency + t.priority + (t.type === "examen" ? 3 : t.type === "proyecto" ? 2 : 0);
+};
+
+// ── TINY COMPONENTS ───────────────────────────────────────────────────────────
+var PriorityDot = function PriorityDot(_ref) {
+  var priority = _ref.priority;
+  var c = {
+    5: "#EF4444",
+    4: "#F59E0B",
+    3: "#0EA5E9",
+    2: "#22C55E",
+    1: "#97A3B6"
+  };
+  return /*#__PURE__*/React.createElement("span", {
+    className: "priority-dot",
+    style: {
+      background: c[priority] || "#97A3B6"
+    }
+  });
+};
+var CountdownChip = function CountdownChip(_ref2) {
+  var dateStr = _ref2.dateStr;
+  var days = daysUntil(dateStr);
+  if (days < 0) return /*#__PURE__*/React.createElement("span", {
+    className: "countdown-chip countdown-urgent"
+  }, "Vencida");
+  if (days === 0) return /*#__PURE__*/React.createElement("span", {
+    className: "countdown-chip countdown-urgent"
+  }, "Hoy");
+  if (days <= 3) return /*#__PURE__*/React.createElement("span", {
+    className: "countdown-chip countdown-warn"
+  }, days, "d");
+  return /*#__PURE__*/React.createElement("span", {
+    className: "countdown-chip countdown-ok"
+  }, days, "d");
+};
+var SubjectBadge = function SubjectBadge(_ref3) {
+  var subjectId = _ref3.subjectId,
+    subjects = _ref3.subjects;
+  var s = subjects.find(function (x) {
+    return x.id === subjectId;
+  });
+  if (!s) return null;
+  return /*#__PURE__*/React.createElement("span", {
+    className: "badge",
+    style: {
+      background: s.color + "25",
+      color: s.color
+    }
+  }, s.name.slice(0, 14));
+};
+var TypeBadge = function TypeBadge(_ref4) {
+  var type = _ref4.type;
+  var map = {
+    tarea: "badge-muted",
+    proyecto: "badge-blue",
+    examen: "badge-danger",
+    lectura: "badge-warn"
+  };
+  var lbl = {
+    tarea: "Tarea",
+    proyecto: "Proyecto",
+    examen: "Examen",
+    lectura: "Lectura"
+  };
+  return /*#__PURE__*/React.createElement("span", {
+    className: "badge ".concat(map[type] || "badge-muted")
+  }, lbl[type] || type);
+};
+var MarkdownText = function MarkdownText(_ref5) {
+  var _ref5$content = _ref5.content,
+    content = _ref5$content === void 0 ? "" : _ref5$content;
+  var html = content.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\*(.+?)\*/g, "<em>$1</em>").replace(/^# (.+)/gm, "<h3 style='font-size:16px;margin:10px 0 6px'>$1</h3>").replace(/^## (.+)/gm, "<h4 style='font-size:14px;margin:8px 0 4px;color:#97A3B6'>$1</h4>").replace(/^- (.+)/gm, "<li style='margin-left:16px;margin-bottom:4px'>$1</li>").replace(/\n/g, "<br>");
+  return /*#__PURE__*/React.createElement("div", {
+    className: "markdown-preview",
+    dangerouslySetInnerHTML: {
+      __html: html
+    }
+  });
+};
+var Modal = function Modal(_ref6) {
+  var title = _ref6.title,
+    onClose = _ref6.onClose,
+    children = _ref6.children;
+  return /*#__PURE__*/React.createElement("div", {
+    className: "modal-overlay",
+    onClick: function onClick(e) {
+      return e.target === e.currentTarget && onClose();
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "modal"
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "center",
+      marginBottom: 20
+    }
+  }, /*#__PURE__*/React.createElement("h2", {
+    style: {
+      fontSize: 18,
+      fontWeight: 700
+    }
+  }, title), /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-ghost btn-sm",
+    onClick: onClose
+  }, "\u2715")), children));
+};
+
+// ── TASK FORM ─────────────────────────────────────────────────────────────────
+function TaskForm(_ref7) {
+  var _subjects$;
+  var task = _ref7.task,
+    subjects = _ref7.subjects,
+    onSave = _ref7.onSave,
+    onClose = _ref7.onClose;
+  var _useState = useState(task || {
+      title: "",
+      desc: "",
+      subjectId: ((_subjects$ = subjects[0]) === null || _subjects$ === void 0 ? void 0 : _subjects$.id) || "",
+      type: "tarea",
+      priority: 3,
+      deadline: today(),
+      estimatedMin: 60,
+      status: "pending",
+      tags: []
+    }),
+    _useState2 = _slicedToArray(_useState, 2),
+    f = _useState2[0],
+    setF = _useState2[1];
+  var s = function s(k, v) {
+    return setF(function (p) {
+      return _objectSpread(_objectSpread({}, p), {}, _defineProperty({}, k, v));
+    });
+  };
+  return /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    className: "form-group"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "form-label"
+  }, "T\xEDtulo *"), /*#__PURE__*/React.createElement("input", {
+    className: "form-input",
+    value: f.title,
+    onChange: function onChange(e) {
+      return s("title", e.target.value);
+    },
+    placeholder: "Nombre de la tarea"
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "form-group"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "form-label"
+  }, "Descripci\xF3n"), /*#__PURE__*/React.createElement("textarea", {
+    className: "form-input",
+    value: f.desc,
+    onChange: function onChange(e) {
+      return s("desc", e.target.value);
+    },
+    rows: 2,
+    placeholder: "Detalles opcionales"
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "form-row"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "form-group"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "form-label"
+  }, "Materia"), /*#__PURE__*/React.createElement("select", {
+    className: "form-input",
+    value: f.subjectId,
+    onChange: function onChange(e) {
+      return s("subjectId", e.target.value);
+    }
+  }, subjects.map(function (x) {
+    return /*#__PURE__*/React.createElement("option", {
+      key: x.id,
+      value: x.id
+    }, x.name);
+  }))), /*#__PURE__*/React.createElement("div", {
+    className: "form-group"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "form-label"
+  }, "Tipo"), /*#__PURE__*/React.createElement("select", {
+    className: "form-input",
+    value: f.type,
+    onChange: function onChange(e) {
+      return s("type", e.target.value);
+    }
+  }, /*#__PURE__*/React.createElement("option", {
+    value: "tarea"
+  }, "Tarea"), /*#__PURE__*/React.createElement("option", {
+    value: "proyecto"
+  }, "Proyecto"), /*#__PURE__*/React.createElement("option", {
+    value: "examen"
+  }, "Examen"), /*#__PURE__*/React.createElement("option", {
+    value: "lectura"
+  }, "Lectura")))), /*#__PURE__*/React.createElement("div", {
+    className: "form-row"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "form-group"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "form-label"
+  }, "Prioridad (1\u20135)"), /*#__PURE__*/React.createElement("input", {
+    className: "form-input",
+    type: "number",
+    min: 1,
+    max: 5,
+    value: f.priority,
+    onChange: function onChange(e) {
+      return s("priority", +e.target.value);
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "form-group"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "form-label"
+  }, "Fecha l\xEDmite"), /*#__PURE__*/React.createElement("input", {
+    className: "form-input",
+    type: "date",
+    value: f.deadline,
+    onChange: function onChange(e) {
+      return s("deadline", e.target.value);
+    }
+  }))), /*#__PURE__*/React.createElement("div", {
+    className: "form-row"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "form-group"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "form-label"
+  }, "Estimado (min)"), /*#__PURE__*/React.createElement("input", {
+    className: "form-input",
+    type: "number",
+    min: 0,
+    value: f.estimatedMin,
+    onChange: function onChange(e) {
+      return s("estimatedMin", +e.target.value);
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "form-group"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "form-label"
+  }, "Estado"), /*#__PURE__*/React.createElement("select", {
+    className: "form-input",
+    value: f.status,
+    onChange: function onChange(e) {
+      return s("status", e.target.value);
+    }
+  }, /*#__PURE__*/React.createElement("option", {
+    value: "pending"
+  }, "Pendiente"), /*#__PURE__*/React.createElement("option", {
+    value: "in-progress"
+  }, "En Proceso"), /*#__PURE__*/React.createElement("option", {
+    value: "done"
+  }, "Completada")))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 8,
+      marginTop: 8,
+      justifyContent: "flex-end"
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-ghost",
+    onClick: onClose
+  }, "Cancelar"), /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-primary",
+    onClick: function onClick() {
+      if (f.title.trim()) onSave(_objectSpread(_objectSpread({}, f), {}, {
+        id: f.id || uid()
+      }));
+    }
+  }, "Guardar")));
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────────────────────────
+function Dashboard(_ref8) {
+  var tasks = _ref8.tasks,
+    subjects = _ref8.subjects,
+    habits = _ref8.habits,
+    habitLog = _ref8.habitLog,
+    focusSessions = _ref8.focusSessions;
+  var t = today();
+  var pending = tasks.filter(function (x) {
+    return x.status !== "done";
+  });
+  var todayTasks = pending.filter(function (x) {
+    return x.deadline === t;
+  });
+  var overdue = pending.filter(function (x) {
+    return x.deadline < t;
+  });
+  var top3 = _toConsumableArray(pending).sort(function (a, b) {
+    return taskScore(b) - taskScore(a);
+  }).slice(0, 3);
+  var nextExam = _toConsumableArray(tasks).filter(function (x) {
+    return x.type === "examen" && x.status !== "done" && x.deadline >= t;
+  }).sort(function (a, b) {
+    return a.deadline.localeCompare(b.deadline);
+  })[0];
+  var days7 = Array.from({
+    length: 7
+  }, function (_, i) {
+    var dd = new Date();
+    dd.setDate(dd.getDate() - (6 - i));
+    return dd.toISOString().split("T")[0];
+  });
+  var getMins = function getMins(day) {
+    return focusSessions.filter(function (s) {
+      return s.date === day;
+    }).reduce(function (a, b) {
+      return a + b.duration;
+    }, 0);
+  };
+  var maxMin = Math.max.apply(Math, [1].concat(_toConsumableArray(days7.map(getMins))));
+  var allHabits = habits.length > 0 ? habits : SEED_HABITS;
+  var todayDone = allHabits.filter(function (h) {
+    return (habitLog[t] || []).includes(h.id);
+  }).length;
+  var todayFocus = focusSessions.filter(function (s) {
+    return s.date === t;
+  }).length;
+  var stats = [{
+    label: "Para hoy",
+    val: todayTasks.length,
+    color: "var(--accent)",
+    emoji: "📋"
+  }, {
+    label: "Vencidas",
+    val: overdue.length,
+    color: overdue.length > 0 ? "var(--danger)" : "var(--success)",
+    emoji: "⚠️"
+  }, {
+    label: "Hábitos hoy",
+    val: "".concat(todayDone, "/").concat(allHabits.length),
+    color: "var(--success)",
+    emoji: "✅"
+  }, {
+    label: "Pomodoros hoy",
+    val: todayFocus,
+    color: "var(--sky)",
+    emoji: "🍅"
+  }];
+  return /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginBottom: 24
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 24,
+      fontWeight: 800,
+      marginBottom: 4
+    }
+  }, "Buenos d\xEDas \uD83D\uDC4B"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: "var(--muted)",
+      fontSize: 14
+    }
+  }, new Date().toLocaleDateString("es-MX", {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric"
+  }))), /*#__PURE__*/React.createElement("div", {
+    className: "grid grid-4",
+    style: {
+      marginBottom: 20
+    }
+  }, stats.map(function (s, i) {
+    return /*#__PURE__*/React.createElement("div", {
+      key: i,
+      className: "card",
+      style: {
+        textAlign: "center"
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 28,
+        marginBottom: 8
+      }
+    }, s.emoji), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 32,
+        fontWeight: 800,
+        color: s.color,
+        fontFamily: "var(--mono)"
+      }
+    }, s.val), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 12,
+        color: "var(--muted)",
+        marginTop: 4
+      }
+    }, s.label));
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "grid grid-2",
+    style: {
+      marginBottom: 20
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "card"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "card-title"
+  }, "\u26A1 Top 3 Prioridades"), top3.length === 0 ? /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: "var(--muted)",
+      fontSize: 14
+    }
+  }, "\xA1Todo al d\xEDa! \uD83C\uDF89") : top3.map(function (task, i) {
+    return /*#__PURE__*/React.createElement("div", {
+      key: task.id,
+      className: "task-item",
+      style: {
+        borderLeft: "3px solid ".concat(i === 0 ? "var(--danger)" : i === 1 ? "var(--warn)" : "var(--accent)")
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontFamily: "var(--mono)",
+        fontSize: 18,
+        fontWeight: 800,
+        color: "var(--muted)",
+        minWidth: 24
+      }
+    }, i + 1), /*#__PURE__*/React.createElement("div", {
+      style: {
+        flex: 1
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "task-title"
+    }, task.title), /*#__PURE__*/React.createElement("div", {
+      className: "task-meta"
+    }, /*#__PURE__*/React.createElement(SubjectBadge, {
+      subjectId: task.subjectId,
+      subjects: subjects
+    }), /*#__PURE__*/React.createElement(CountdownChip, {
+      dateStr: task.deadline
+    }), /*#__PURE__*/React.createElement(TypeBadge, {
+      type: task.type
+    }))));
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "card"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "card-title"
+  }, "\uD83D\uDCC5 Pr\xF3ximo Examen"), nextExam ? /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 18,
+      fontWeight: 700,
+      marginBottom: 8
+    }
+  }, nextExam.title), /*#__PURE__*/React.createElement(SubjectBadge, {
+    subjectId: nextExam.subjectId,
+    subjects: subjects
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 12,
+      display: "flex",
+      alignItems: "center",
+      gap: 8
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: "var(--muted)",
+      fontSize: 13
+    }
+  }, "Faltan:"), /*#__PURE__*/React.createElement(CountdownChip, {
+    dateStr: nextExam.deadline
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 10,
+      padding: "10px 12px",
+      background: "var(--surface)",
+      borderRadius: 8,
+      border: "1px solid var(--border)"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12,
+      color: "var(--warn)",
+      fontWeight: 600
+    }
+  }, "\uD83D\uDCA1 Sugerencia"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 13,
+      color: "var(--muted)",
+      marginTop: 4
+    }
+  }, daysUntil(nextExam.deadline) <= 7 ? "⚠️ Examen en menos de 7 días. ¡Prioriza repasos!" : "Repasa al menos 30 min diarios."))) : /*#__PURE__*/React.createElement("div", {
+    className: "empty-state"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "emoji"
+  }, "\uD83C\uDF93"), /*#__PURE__*/React.createElement("p", null, "No hay ex\xE1menes pr\xF3ximos")))), /*#__PURE__*/React.createElement("div", {
+    className: "grid grid-2"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "card"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "card-title"
+  }, "\uD83D\uDCCA Minutos de Estudio (7 d\xEDas)"), /*#__PURE__*/React.createElement("div", {
+    className: "chart-bar"
+  }, days7.map(function (day) {
+    var mins = getMins(day);
+    var pct = mins / maxMin * 100;
+    return /*#__PURE__*/React.createElement("div", {
+      key: day,
+      className: "chart-bar-item"
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        flex: 1,
+        display: "flex",
+        alignItems: "flex-end",
+        width: "100%"
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "chart-bar-fill",
+      style: {
+        height: "".concat(Math.max(2, pct), "%")
+      },
+      title: "".concat(mins, " min")
+    })), /*#__PURE__*/React.createElement("div", {
+      className: "chart-bar-label"
+    }, new Date(day + "T12:00").toLocaleDateString("es-MX", {
+      weekday: "narrow"
+    })));
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 12,
+      fontSize: 13,
+      color: "var(--muted)"
+    }
+  }, "Total esta semana: ", /*#__PURE__*/React.createElement("strong", {
+    style: {
+      color: "var(--text)",
+      fontFamily: "var(--mono)"
+    }
+  }, focusSessions.filter(function (s) {
+    return days7.includes(s.date);
+  }).reduce(function (a, b) {
+    return a + b.duration;
+  }, 0), " min"))), /*#__PURE__*/React.createElement("div", {
+    className: "card"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "card-title"
+  }, "\u2705 H\xE1bitos de Hoy"), allHabits.slice(0, 5).map(function (h) {
+    var done = (habitLog[t] || []).includes(h.id);
+    return /*#__PURE__*/React.createElement("div", {
+      key: h.id,
+      style: {
+        display: "flex",
+        alignItems: "center",
+        gap: 10,
+        marginBottom: 10
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontSize: 18
+      }
+    }, h.emoji), /*#__PURE__*/React.createElement("span", {
+      style: {
+        flex: 1,
+        fontSize: 14,
+        color: done ? "var(--muted)" : "var(--text)",
+        textDecoration: done ? "line-through" : "none"
+      }
+    }, h.name), done ? /*#__PURE__*/React.createElement("span", {
+      className: "badge badge-green"
+    }, "\u2713") : /*#__PURE__*/React.createElement("span", {
+      className: "badge badge-muted"
+    }, "\u2014"));
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 8
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "prog-bar"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "prog-fill",
+    style: {
+      width: "".concat(allHabits.length ? todayDone / allHabits.length * 100 : 0, "%"),
+      background: "var(--success)"
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12,
+      color: "var(--muted)",
+      marginTop: 6
+    }
+  }, todayDone, "/", allHabits.length, " completados hoy")))));
+}
+
+// ── TASKS PAGE ────────────────────────────────────────────────────────────────
+function TasksPage(_ref9) {
+  var tasks = _ref9.tasks,
+    setTasks = _ref9.setTasks,
+    subjects = _ref9.subjects;
+  var _useState3 = useState("list"),
+    _useState4 = _slicedToArray(_useState3, 2),
+    view = _useState4[0],
+    setView = _useState4[1];
+  var _useState5 = useState("all"),
+    _useState6 = _slicedToArray(_useState5, 2),
+    filter = _useState6[0],
+    setFilter = _useState6[1];
+  var _useState7 = useState(null),
+    _useState8 = _slicedToArray(_useState7, 2),
+    modal = _useState8[0],
+    setModal = _useState8[1];
+  var _useState9 = useState(null),
+    _useState0 = _slicedToArray(_useState9, 2),
+    editTask = _useState0[0],
+    setEdit = _useState0[1];
+  var _useState1 = useState(""),
+    _useState10 = _slicedToArray(_useState1, 2),
+    quickAdd = _useState10[0],
+    setQA = _useState10[1];
+  var t = today();
+  var filtered = tasks.filter(function (task) {
+    if (filter === "today") return task.deadline === t && task.status !== "done";
+    if (filter === "week") {
+      var dd = daysUntil(task.deadline);
+      return dd >= 0 && dd <= 7 && task.status !== "done";
+    }
+    if (filter === "overdue") return task.deadline < t && task.status !== "done";
+    if (filter === "done") return task.status === "done";
+    if (filter === "exam") return task.type === "examen" && task.status !== "done";
+    return true;
+  }).sort(function (a, b) {
+    return taskScore(b) - taskScore(a);
+  });
+  var save = function save(task) {
+    setTasks(function (p) {
+      return p.find(function (x) {
+        return x.id === task.id;
+      }) ? p.map(function (x) {
+        return x.id === task.id ? task : x;
+      }) : [task].concat(_toConsumableArray(p));
+    });
+    setModal(null);
+    setEdit(null);
+  };
+  var toggle = function toggle(id) {
+    return setTasks(function (p) {
+      return p.map(function (x) {
+        return x.id === id ? _objectSpread(_objectSpread({}, x), {}, {
+          status: x.status === "done" ? "pending" : "done"
+        }) : x;
+      });
+    });
+  };
+  var del = function del(id) {
+    return setTasks(function (p) {
+      return p.filter(function (x) {
+        return x.id !== id;
+      });
+    });
+  };
+  var qa = function qa() {
+    var _subjects$2;
+    if (!quickAdd.trim()) return;
+    save({
+      id: uid(),
+      title: quickAdd,
+      desc: "",
+      subjectId: ((_subjects$2 = subjects[0]) === null || _subjects$2 === void 0 ? void 0 : _subjects$2.id) || "",
+      type: "tarea",
+      priority: 3,
+      deadline: t,
+      estimatedMin: 30,
+      status: "pending",
+      tags: []
+    });
+    setQA("");
+  };
+  return /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "center",
+      marginBottom: 20
+    }
+  }, /*#__PURE__*/React.createElement("h2", {
+    style: {
+      fontSize: 20,
+      fontWeight: 700
+    }
+  }, "Tareas"), /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-primary",
+    onClick: function onClick() {
+      setEdit(null);
+      setModal("form");
+    }
+  }, "+ Nueva Tarea")), /*#__PURE__*/React.createElement("div", {
+    className: "quick-add"
+  }, /*#__PURE__*/React.createElement("input", {
+    value: quickAdd,
+    onChange: function onChange(e) {
+      return setQA(e.target.value);
+    },
+    onKeyDown: function onKeyDown(e) {
+      return e.key === "Enter" && qa();
+    },
+    placeholder: "Quick add: escribe una tarea y presiona Enter..."
+  }), /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-primary",
+    onClick: qa
+  }, "+")), /*#__PURE__*/React.createElement("div", {
+    className: "tabs"
+  }, [["list", "📋 Lista"], ["kanban", "🗂 Kanban"]].map(function (_ref0) {
+    var _ref1 = _slicedToArray(_ref0, 2),
+      v = _ref1[0],
+      l = _ref1[1];
+    return /*#__PURE__*/React.createElement("div", {
+      key: v,
+      className: "tab ".concat(view === v ? "active" : ""),
+      onClick: function onClick() {
+        return setView(v);
+      }
+    }, l);
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "filter-bar"
+  }, [["all", "Todas"], ["today", "Hoy"], ["week", "Semana"], ["overdue", "Vencidas"], ["exam", "Exámenes"], ["done", "Completadas"]].map(function (_ref10) {
+    var _ref11 = _slicedToArray(_ref10, 2),
+      k = _ref11[0],
+      l = _ref11[1];
+    return /*#__PURE__*/React.createElement("div", {
+      key: k,
+      className: "filter-chip ".concat(filter === k ? "active" : ""),
+      onClick: function onClick() {
+        return setFilter(k);
+      }
+    }, l);
+  })), view === "list" ? filtered.length === 0 ? /*#__PURE__*/React.createElement("div", {
+    className: "empty-state"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "emoji"
+  }, "\uD83C\uDF89"), /*#__PURE__*/React.createElement("p", null, "No hay tareas en esta vista")) : filtered.map(function (task) {
+    return /*#__PURE__*/React.createElement("div", {
+      key: task.id,
+      className: "task-item ".concat(task.status === "done" ? "done" : ""),
+      onClick: function onClick() {
+        setEdit(task);
+        setModal("form");
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "task-check ".concat(task.status === "done" ? "checked" : ""),
+      onClick: function onClick(e) {
+        e.stopPropagation();
+        toggle(task.id);
+      }
+    }, task.status === "done" && /*#__PURE__*/React.createElement("span", {
+      style: {
+        color: "#fff",
+        fontSize: 11
+      }
+    }, "\u2713")), /*#__PURE__*/React.createElement(PriorityDot, {
+      priority: task.priority
+    }), /*#__PURE__*/React.createElement("div", {
+      style: {
+        flex: 1
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "task-title",
+      style: {
+        textDecoration: task.status === "done" ? "line-through" : "none"
+      }
+    }, task.title), /*#__PURE__*/React.createElement("div", {
+      className: "task-meta"
+    }, /*#__PURE__*/React.createElement(SubjectBadge, {
+      subjectId: task.subjectId,
+      subjects: subjects
+    }), /*#__PURE__*/React.createElement(TypeBadge, {
+      type: task.type
+    }), /*#__PURE__*/React.createElement(CountdownChip, {
+      dateStr: task.deadline
+    }), /*#__PURE__*/React.createElement("span", null, fmtDate(task.deadline)), task.estimatedMin > 0 && /*#__PURE__*/React.createElement("span", null, "\u23F1 ", task.estimatedMin, "m"))), /*#__PURE__*/React.createElement("button", {
+      className: "btn btn-danger btn-sm",
+      onClick: function onClick(e) {
+        e.stopPropagation();
+        del(task.id);
+      }
+    }, "\xD7"));
+  }) : /*#__PURE__*/React.createElement("div", {
+    className: "kanban"
+  }, [["pending", "Pendiente"], ["in-progress", "En Proceso"], ["done", "Completado"]].map(function (_ref12) {
+    var _ref13 = _slicedToArray(_ref12, 2),
+      col = _ref13[0],
+      label = _ref13[1];
+    var colTasks = tasks.filter(function (x) {
+      return x.status === col;
+    });
+    return /*#__PURE__*/React.createElement("div", {
+      key: col,
+      className: "kanban-col"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "kanban-col-title"
+    }, label, " ", /*#__PURE__*/React.createElement("span", {
+      className: "kanban-count"
+    }, colTasks.length)), colTasks.map(function (task) {
+      return /*#__PURE__*/React.createElement("div", {
+        key: task.id,
+        className: "task-item",
+        style: {
+          marginBottom: 8
+        },
+        onClick: function onClick() {
+          setEdit(task);
+          setModal("form");
+        }
+      }, /*#__PURE__*/React.createElement("div", {
+        style: {
+          flex: 1
+        }
+      }, /*#__PURE__*/React.createElement("div", {
+        style: {
+          fontSize: 13,
+          fontWeight: 600,
+          marginBottom: 6
+        }
+      }, task.title), /*#__PURE__*/React.createElement("div", {
+        className: "task-meta"
+      }, /*#__PURE__*/React.createElement(SubjectBadge, {
+        subjectId: task.subjectId,
+        subjects: subjects
+      }), /*#__PURE__*/React.createElement(CountdownChip, {
+        dateStr: task.deadline
+      }))));
+    }), colTasks.length === 0 && /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 13,
+        color: "var(--muted)",
+        textAlign: "center",
+        padding: "20px 0"
+      }
+    }, "Vac\xEDo"));
+  })), modal === "form" && /*#__PURE__*/React.createElement(Modal, {
+    title: editTask ? "Editar Tarea" : "Nueva Tarea",
+    onClose: function onClose() {
+      setModal(null);
+      setEdit(null);
+    }
+  }, /*#__PURE__*/React.createElement(TaskForm, {
+    task: editTask,
+    subjects: subjects,
+    onSave: save,
+    onClose: function onClose() {
+      setModal(null);
+      setEdit(null);
+    }
+  })));
+}
+
+// ── SUBJECTS PAGE ─────────────────────────────────────────────────────────────
+function SubjectsPage(_ref14) {
+  var subjects = _ref14.subjects,
+    setSubjects = _ref14.setSubjects,
+    tasks = _ref14.tasks;
+  var _useState11 = useState(false),
+    _useState12 = _slicedToArray(_useState11, 2),
+    modal = _useState12[0],
+    setModal = _useState12[1];
+  var _useState13 = useState({
+      name: "",
+      professor: "",
+      color: "#2563EB",
+      goal: 80,
+      days: ""
+    }),
+    _useState14 = _slicedToArray(_useState13, 2),
+    form = _useState14[0],
+    setForm = _useState14[1];
+  var s = function s(k, v) {
+    return setForm(function (f) {
+      return _objectSpread(_objectSpread({}, f), {}, _defineProperty({}, k, v));
+    });
+  };
+  var save = function save() {
+    if (!form.name.trim()) return;
+    var sub = _objectSpread(_objectSpread({}, form), {}, {
+      id: form.id || uid()
+    });
+    setSubjects(function (p) {
+      return p.find(function (x) {
+        return x.id === sub.id;
+      }) ? p.map(function (x) {
+        return x.id === sub.id ? sub : x;
+      }) : [].concat(_toConsumableArray(p), [sub]);
+    });
+    setModal(false);
+    setForm({
+      name: "",
+      professor: "",
+      color: "#2563EB",
+      goal: 80,
+      days: ""
+    });
+  };
+  return /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "center",
+      marginBottom: 20
+    }
+  }, /*#__PURE__*/React.createElement("h2", {
+    style: {
+      fontSize: 20,
+      fontWeight: 700
+    }
+  }, "Materias"), /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-primary",
+    onClick: function onClick() {
+      setForm({
+        name: "",
+        professor: "",
+        color: "#2563EB",
+        goal: 80,
+        days: ""
+      });
+      setModal(true);
+    }
+  }, "+ Materia")), /*#__PURE__*/React.createElement("div", {
+    className: "grid grid-2"
+  }, subjects.map(function (sub) {
+    var sTasks = tasks.filter(function (t) {
+      return t.subjectId === sub.id;
+    });
+    var done = sTasks.filter(function (t) {
+      return t.status === "done";
+    }).length;
+    var pct = sTasks.length ? Math.round(done / sTasks.length * 100) : 0;
+    var exams = sTasks.filter(function (t) {
+      return t.type === "examen" && t.status !== "done";
+    }).sort(function (a, b) {
+      return a.deadline.localeCompare(b.deadline);
+    });
+    return /*#__PURE__*/React.createElement("div", {
+      key: sub.id,
+      className: "card",
+      style: {
+        borderLeft: "3px solid ".concat(sub.color)
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "flex-start",
+        marginBottom: 12
+      }
+    }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontWeight: 700,
+        fontSize: 16,
+        marginBottom: 4
+      }
+    }, sub.name), sub.professor && /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 12,
+        color: "var(--muted)"
+      }
+    }, "\uD83D\uDC68\u200D\uD83C\uDFEB ", sub.professor), sub.days && /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 12,
+        color: "var(--muted)",
+        marginTop: 2
+      }
+    }, "\uD83D\uDCC5 ", sub.days)), /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: "flex",
+        gap: 6
+      }
+    }, /*#__PURE__*/React.createElement("button", {
+      className: "btn btn-ghost btn-sm",
+      onClick: function onClick() {
+        setForm(sub);
+        setModal(true);
+      }
+    }, "\u270F\uFE0F"), /*#__PURE__*/React.createElement("button", {
+      className: "btn btn-danger btn-sm",
+      onClick: function onClick() {
+        return setSubjects(function (p) {
+          return p.filter(function (x) {
+            return x.id !== sub.id;
+          });
+        });
+      }
+    }, "\xD7"))), /*#__PURE__*/React.createElement("div", {
+      style: {
+        marginBottom: 10
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: "flex",
+        justifyContent: "space-between",
+        fontSize: 12,
+        color: "var(--muted)",
+        marginBottom: 4
+      }
+    }, /*#__PURE__*/React.createElement("span", null, "Progreso"), /*#__PURE__*/React.createElement("span", null, pct, "%")), /*#__PURE__*/React.createElement("div", {
+      className: "prog-bar"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "prog-fill",
+      style: {
+        width: "".concat(pct, "%"),
+        background: sub.color
+      }
+    }))), /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: "flex",
+        gap: 16,
+        fontSize: 13
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      style: {
+        color: "var(--muted)"
+      }
+    }, "Tareas: ", /*#__PURE__*/React.createElement("strong", {
+      style: {
+        color: "var(--text)"
+      }
+    }, sTasks.length)), /*#__PURE__*/React.createElement("span", {
+      style: {
+        color: "var(--muted)"
+      }
+    }, "\u2713: ", /*#__PURE__*/React.createElement("strong", {
+      style: {
+        color: "var(--success)"
+      }
+    }, done)), /*#__PURE__*/React.createElement("span", {
+      style: {
+        color: "var(--muted)"
+      }
+    }, "Meta: ", /*#__PURE__*/React.createElement("strong", {
+      style: {
+        color: "var(--warn)"
+      }
+    }, sub.goal, "%"))), exams.length > 0 && /*#__PURE__*/React.createElement("div", {
+      style: {
+        marginTop: 10,
+        padding: "8px 10px",
+        background: "var(--surface)",
+        borderRadius: 8,
+        border: "1px solid rgba(239,68,68,0.3)"
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontSize: 12,
+        color: "var(--danger)"
+      }
+    }, "\uD83D\uDCDD Examen: "), /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontSize: 12,
+        color: "var(--text)"
+      }
+    }, exams[0].title, " "), /*#__PURE__*/React.createElement(CountdownChip, {
+      dateStr: exams[0].deadline
+    })));
+  })), modal && /*#__PURE__*/React.createElement(Modal, {
+    title: form.id ? "Editar Materia" : "Nueva Materia",
+    onClose: function onClose() {
+      return setModal(false);
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "form-group"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "form-label"
+  }, "Nombre *"), /*#__PURE__*/React.createElement("input", {
+    className: "form-input",
+    value: form.name,
+    onChange: function onChange(e) {
+      return s("name", e.target.value);
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "form-group"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "form-label"
+  }, "Profesor"), /*#__PURE__*/React.createElement("input", {
+    className: "form-input",
+    value: form.professor,
+    onChange: function onChange(e) {
+      return s("professor", e.target.value);
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "form-row"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "form-group"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "form-label"
+  }, "D\xEDas/Horario"), /*#__PURE__*/React.createElement("input", {
+    className: "form-input",
+    value: form.days,
+    onChange: function onChange(e) {
+      return s("days", e.target.value);
+    },
+    placeholder: "Lun/Mi\xE9 10\u201312h"
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "form-group"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "form-label"
+  }, "Meta (%)"), /*#__PURE__*/React.createElement("input", {
+    className: "form-input",
+    type: "number",
+    min: 0,
+    max: 100,
+    value: form.goal,
+    onChange: function onChange(e) {
+      return s("goal", +e.target.value);
+    }
+  }))), /*#__PURE__*/React.createElement("div", {
+    className: "form-group"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "form-label"
+  }, "Color"), /*#__PURE__*/React.createElement("input", {
+    type: "color",
+    value: form.color,
+    onChange: function onChange(e) {
+      return s("color", e.target.value);
+    },
+    style: {
+      width: "100%",
+      height: 40,
+      background: "transparent",
+      border: "1px solid var(--border)",
+      borderRadius: 8,
+      cursor: "pointer"
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 8,
+      justifyContent: "flex-end"
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-ghost",
+    onClick: function onClick() {
+      return setModal(false);
+    }
+  }, "Cancelar"), /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-primary",
+    onClick: save
+  }, "Guardar"))));
+}
+
+// ── NOTES PAGE ────────────────────────────────────────────────────────────────
+function NotesPage(_ref15) {
+  var _subjects$3;
+  var notes = _ref15.notes,
+    setNotes = _ref15.setNotes,
+    subjects = _ref15.subjects;
+  var _useState15 = useState(false),
+    _useState16 = _slicedToArray(_useState15, 2),
+    modal = _useState16[0],
+    setModal = _useState16[1];
+  var _useState17 = useState(null),
+    _useState18 = _slicedToArray(_useState17, 2),
+    viewing = _useState18[0],
+    setView = _useState18[1];
+  var _useState19 = useState(""),
+    _useState20 = _slicedToArray(_useState19, 2),
+    search = _useState20[0],
+    setSearch = _useState20[1];
+  var _useState21 = useState("all"),
+    _useState22 = _slicedToArray(_useState21, 2),
+    filterSub = _useState22[0],
+    setFS = _useState22[1];
+  var _useState23 = useState({
+      title: "",
+      content: "",
+      subjectId: ((_subjects$3 = subjects[0]) === null || _subjects$3 === void 0 ? void 0 : _subjects$3.id) || "",
+      pinned: false
+    }),
+    _useState24 = _slicedToArray(_useState23, 2),
+    form = _useState24[0],
+    setForm = _useState24[1];
+  var s = function s(k, v) {
+    return setForm(function (f) {
+      return _objectSpread(_objectSpread({}, f), {}, _defineProperty({}, k, v));
+    });
+  };
+  var filtered = notes.filter(function (n) {
+    var q = search.toLowerCase();
+    return (!q || n.title.toLowerCase().includes(q) || n.content.toLowerCase().includes(q)) && (filterSub === "all" || n.subjectId === filterSub);
+  }).sort(function (a, b) {
+    return (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0);
+  });
+  var save = function save() {
+    var _subjects$4;
+    if (!form.title.trim()) return;
+    var note = _objectSpread(_objectSpread({}, form), {}, {
+      id: form.id || uid(),
+      createdAt: form.createdAt || new Date().toISOString()
+    });
+    setNotes(function (p) {
+      return p.find(function (x) {
+        return x.id === note.id;
+      }) ? p.map(function (x) {
+        return x.id === note.id ? note : x;
+      }) : [note].concat(_toConsumableArray(p));
+    });
+    setModal(false);
+    setForm({
+      title: "",
+      content: "",
+      subjectId: ((_subjects$4 = subjects[0]) === null || _subjects$4 === void 0 ? void 0 : _subjects$4.id) || "",
+      pinned: false
+    });
+  };
+  if (viewing) return /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 10,
+      marginBottom: 20
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-ghost",
+    onClick: function onClick() {
+      return setView(null);
+    }
+  }, "\u2190 Volver"), /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-ghost btn-sm",
+    onClick: function onClick() {
+      setForm(viewing);
+      setModal(true);
+      setView(null);
+    }
+  }, "\u270F\uFE0F Editar"), /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-ghost btn-sm",
+    onClick: function onClick() {
+      setNotes(function (p) {
+        return p.map(function (x) {
+          return x.id === viewing.id ? _objectSpread(_objectSpread({}, x), {}, {
+            pinned: !x.pinned
+          }) : x;
+        });
+      });
+      setView(function (v) {
+        return _objectSpread(_objectSpread({}, v), {}, {
+          pinned: !v.pinned
+        });
+      });
+    }
+  }, "\uD83D\uDCCC ", viewing.pinned ? "Desfijar" : "Fijar")), /*#__PURE__*/React.createElement("div", {
+    className: "card"
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 22,
+      fontWeight: 800,
+      marginBottom: 12
+    }
+  }, viewing.title), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginBottom: 12,
+      display: "flex",
+      gap: 8,
+      flexWrap: "wrap"
+    }
+  }, /*#__PURE__*/React.createElement(SubjectBadge, {
+    subjectId: viewing.subjectId,
+    subjects: subjects
+  }), viewing.pinned && /*#__PURE__*/React.createElement("span", {
+    className: "badge badge-blue"
+  }, "\uD83D\uDCCC Fijado")), /*#__PURE__*/React.createElement(MarkdownText, {
+    content: viewing.content
+  })));
+  return /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "center",
+      marginBottom: 20
+    }
+  }, /*#__PURE__*/React.createElement("h2", {
+    style: {
+      fontSize: 20,
+      fontWeight: 700
+    }
+  }, "Apuntes"), /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-primary",
+    onClick: function onClick() {
+      var _subjects$5;
+      setForm({
+        title: "",
+        content: "",
+        subjectId: ((_subjects$5 = subjects[0]) === null || _subjects$5 === void 0 ? void 0 : _subjects$5.id) || "",
+        pinned: false
+      });
+      setModal(true);
+    }
+  }, "+ Apunte")), /*#__PURE__*/React.createElement("div", {
+    className: "search-box",
+    style: {
+      marginBottom: 14,
+      maxWidth: 400
+    }
+  }, /*#__PURE__*/React.createElement("span", null, "\uD83D\uDD0D"), /*#__PURE__*/React.createElement("input", {
+    value: search,
+    onChange: function onChange(e) {
+      return setSearch(e.target.value);
+    },
+    placeholder: "Buscar apuntes..."
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "filter-bar"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "filter-chip ".concat(filterSub === "all" ? "active" : ""),
+    onClick: function onClick() {
+      return setFS("all");
+    }
+  }, "Todos"), subjects.map(function (s) {
+    return /*#__PURE__*/React.createElement("div", {
+      key: s.id,
+      className: "filter-chip ".concat(filterSub === s.id ? "active" : ""),
+      onClick: function onClick() {
+        return setFS(s.id);
+      }
+    }, s.name.slice(0, 14));
+  })), filtered.length === 0 ? /*#__PURE__*/React.createElement("div", {
+    className: "empty-state"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "emoji"
+  }, "\uD83D\uDCDD"), /*#__PURE__*/React.createElement("p", null, "No hay apuntes")) : /*#__PURE__*/React.createElement("div", {
+    className: "grid grid-2"
+  }, filtered.map(function (note) {
+    return /*#__PURE__*/React.createElement("div", {
+      key: note.id,
+      className: "note-card ".concat(note.pinned ? "pinned" : ""),
+      onClick: function onClick() {
+        return setView(note);
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: "flex",
+        justifyContent: "space-between",
+        marginBottom: 8
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontWeight: 700,
+        fontSize: 15
+      }
+    }, note.pinned && "📌 ", note.title), /*#__PURE__*/React.createElement("button", {
+      className: "btn btn-danger btn-sm",
+      style: {
+        padding: "2px 8px"
+      },
+      onClick: function onClick(e) {
+        e.stopPropagation();
+        setNotes(function (p) {
+          return p.filter(function (x) {
+            return x.id !== note.id;
+          });
+        });
+      }
+    }, "\xD7")), /*#__PURE__*/React.createElement(SubjectBadge, {
+      subjectId: note.subjectId,
+      subjects: subjects
+    }), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 13,
+        color: "var(--muted)",
+        marginTop: 8,
+        display: "-webkit-box",
+        WebkitLineClamp: 3,
+        WebkitBoxOrient: "vertical",
+        overflow: "hidden"
+      }
+    }, (note.content || "").replace(/\*\*/g, "").replace(/\*/g, "").slice(0, 120)));
+  })), modal && /*#__PURE__*/React.createElement(Modal, {
+    title: form.id ? "Editar Apunte" : "Nuevo Apunte",
+    onClose: function onClose() {
+      return setModal(false);
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "form-group"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "form-label"
+  }, "T\xEDtulo"), /*#__PURE__*/React.createElement("input", {
+    className: "form-input",
+    value: form.title,
+    onChange: function onChange(e) {
+      return s("title", e.target.value);
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "form-group"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "form-label"
+  }, "Materia"), /*#__PURE__*/React.createElement("select", {
+    className: "form-input",
+    value: form.subjectId,
+    onChange: function onChange(e) {
+      return s("subjectId", e.target.value);
+    }
+  }, subjects.map(function (x) {
+    return /*#__PURE__*/React.createElement("option", {
+      key: x.id,
+      value: x.id
+    }, x.name);
+  }))), /*#__PURE__*/React.createElement("div", {
+    className: "form-group"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "form-label"
+  }, "Contenido (soporta **negrita** y *cursiva*)"), /*#__PURE__*/React.createElement("textarea", {
+    className: "form-input",
+    value: form.content,
+    onChange: function onChange(e) {
+      return s("content", e.target.value);
+    },
+    rows: 8,
+    placeholder: "**Concepto clave**, detalles..."
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 8,
+      marginBottom: 14
+    }
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "checkbox",
+    id: "pinned",
+    checked: form.pinned,
+    onChange: function onChange(e) {
+      return s("pinned", e.target.checked);
+    }
+  }), /*#__PURE__*/React.createElement("label", {
+    htmlFor: "pinned",
+    style: {
+      fontSize: 13,
+      color: "var(--muted)",
+      cursor: "pointer"
+    }
+  }, "\uD83D\uDCCC Fijar apunte")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 8,
+      justifyContent: "flex-end"
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-ghost",
+    onClick: function onClick() {
+      return setModal(false);
+    }
+  }, "Cancelar"), /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-primary",
+    onClick: save
+  }, "Guardar"))));
+}
+
+// ── CALENDAR PAGE ─────────────────────────────────────────────────────────────
+function CalendarPage(_ref16) {
+  var tasks = _ref16.tasks,
+    subjects = _ref16.subjects;
+  var _useState25 = useState(new Date()),
+    _useState26 = _slicedToArray(_useState25, 2),
+    vm = _useState26[0],
+    setVm = _useState26[1];
+  var year = vm.getFullYear(),
+    month = vm.getMonth();
+  var firstDay = new Date(year, month, 1).getDay();
+  var daysInMonth = new Date(year, month + 1, 0).getDate();
+  var cells = [].concat(_toConsumableArray(Array(firstDay).fill(null)), _toConsumableArray(Array.from({
+    length: daysInMonth
+  }, function (_, i) {
+    return i + 1;
+  })));
+  var now = new Date();
+  var isToday = function isToday(day) {
+    return day && now.getDate() === day && now.getMonth() === month && now.getFullYear() === year;
+  };
+  var getDay = function getDay(day) {
+    if (!day) return [];
+    var dd = "".concat(year, "-").concat(String(month + 1).padStart(2, "0"), "-").concat(String(day).padStart(2, "0"));
+    return tasks.filter(function (t) {
+      return t.deadline === dd && t.status !== "done";
+    });
+  };
+  return /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "center",
+      marginBottom: 24
+    }
+  }, /*#__PURE__*/React.createElement("h2", {
+    style: {
+      fontSize: 20,
+      fontWeight: 700
+    }
+  }, "Calendario"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 8,
+      alignItems: "center"
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-ghost btn-sm",
+    onClick: function onClick() {
+      return setVm(function (d) {
+        return new Date(d.getFullYear(), d.getMonth() - 1);
+      });
+    }
+  }, "\u2190"), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontWeight: 700,
+      minWidth: 160,
+      textAlign: "center"
+    }
+  }, vm.toLocaleDateString("es-MX", {
+    month: "long",
+    year: "numeric"
+  })), /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-ghost btn-sm",
+    onClick: function onClick() {
+      return setVm(function (d) {
+        return new Date(d.getFullYear(), d.getMonth() + 1);
+      });
+    }
+  }, "\u2192"))), /*#__PURE__*/React.createElement("div", {
+    className: "card"
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "grid",
+      gridTemplateColumns: "repeat(7,1fr)",
+      gap: 4,
+      marginBottom: 8
+    }
+  }, ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"].map(function (d) {
+    return /*#__PURE__*/React.createElement("div", {
+      key: d,
+      style: {
+        textAlign: "center",
+        fontSize: 11,
+        fontWeight: 700,
+        color: "var(--muted)",
+        padding: "4px 0"
+      }
+    }, d);
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "grid",
+      gridTemplateColumns: "repeat(7,1fr)",
+      gap: 4
+    }
+  }, cells.map(function (day, i) {
+    var dt = getDay(day);
+    return /*#__PURE__*/React.createElement("div", {
+      key: i,
+      style: {
+        minHeight: 70,
+        background: day ? "var(--surface)" : "transparent",
+        border: day ? "1px solid ".concat(isToday(day) ? "var(--accent)" : "var(--border)") : "none",
+        borderRadius: 8,
+        padding: 6
+      }
+    }, day && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 12,
+        fontWeight: isToday(day) ? 800 : 600,
+        color: isToday(day) ? "var(--accent)" : "var(--text)",
+        marginBottom: 4
+      }
+    }, day), dt.slice(0, 2).map(function (t) {
+      var sub = subjects.find(function (x) {
+        return x.id === t.subjectId;
+      });
+      return /*#__PURE__*/React.createElement("div", {
+        key: t.id,
+        style: {
+          fontSize: 10,
+          padding: "2px 5px",
+          borderRadius: 4,
+          marginBottom: 2,
+          background: ((sub === null || sub === void 0 ? void 0 : sub.color) || "#2563EB") + "25",
+          color: (sub === null || sub === void 0 ? void 0 : sub.color) || "#60a5fa",
+          fontWeight: 600,
+          whiteSpace: "nowrap",
+          overflow: "hidden",
+          textOverflow: "ellipsis"
+        }
+      }, t.type === "examen" ? "📝" : "📋", " ", t.title);
+    }), dt.length > 2 && /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 10,
+        color: "var(--muted)"
+      }
+    }, "+", dt.length - 2)));
+  }))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 20
+    }
+  }, /*#__PURE__*/React.createElement("h3", {
+    style: {
+      fontSize: 15,
+      fontWeight: 700,
+      marginBottom: 12
+    }
+  }, "Pr\xF3ximos 14 d\xEDas"), tasks.filter(function (t) {
+    var dd = daysUntil(t.deadline);
+    return dd >= 0 && dd <= 14 && t.status !== "done";
+  }).sort(function (a, b) {
+    return a.deadline.localeCompare(b.deadline);
+  }).map(function (task) {
+    return /*#__PURE__*/React.createElement("div", {
+      key: task.id,
+      className: "task-item"
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        minWidth: 40,
+        textAlign: "center"
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 18,
+        fontWeight: 800,
+        fontFamily: "var(--mono)",
+        color: "var(--accent)"
+      }
+    }, new Date(task.deadline + "T12:00").getDate()), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 10,
+        color: "var(--muted)"
+      }
+    }, new Date(task.deadline + "T12:00").toLocaleDateString("es-MX", {
+      month: "short"
+    }))), /*#__PURE__*/React.createElement("div", {
+      style: {
+        flex: 1
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "task-title"
+    }, task.title), /*#__PURE__*/React.createElement("div", {
+      className: "task-meta"
+    }, /*#__PURE__*/React.createElement(SubjectBadge, {
+      subjectId: task.subjectId,
+      subjects: subjects
+    }), /*#__PURE__*/React.createElement(TypeBadge, {
+      type: task.type
+    }), /*#__PURE__*/React.createElement(CountdownChip, {
+      dateStr: task.deadline
+    }))));
+  })));
+}
+
+// ── HABITS PAGE ───────────────────────────────────────────────────────────────
+function HabitsPage(_ref17) {
+  var habits = _ref17.habits,
+    setHabits = _ref17.setHabits,
+    habitLog = _ref17.habitLog,
+    setHabitLog = _ref17.setHabitLog;
+  var _useState27 = useState(false),
+    _useState28 = _slicedToArray(_useState27, 2),
+    modal = _useState28[0],
+    setModal = _useState28[1];
+  var _useState29 = useState({
+      name: "",
+      emoji: "✅",
+      category: "salud"
+    }),
+    _useState30 = _slicedToArray(_useState29, 2),
+    form = _useState30[0],
+    setForm = _useState30[1];
+  var _useState31 = useState(""),
+    _useState32 = _slicedToArray(_useState31, 2),
+    gymType = _useState32[0],
+    setGT = _useState32[1];
+  var t = today();
+  var todayLog = habitLog[t] || [];
+  var toggle = function toggle(id) {
+    return setHabitLog(function (p) {
+      var c = p[t] || [];
+      return _objectSpread(_objectSpread({}, p), {}, _defineProperty({}, t, c.includes(id) ? c.filter(function (x) {
+        return x !== id;
+      }) : [].concat(_toConsumableArray(c), [id])));
+    });
+  };
+  var save = function save() {
+    if (!form.name.trim()) return;
+    setHabits(function (p) {
+      return [].concat(_toConsumableArray(p), [_objectSpread(_objectSpread({}, form), {}, {
+        id: uid()
+      })]);
+    });
+    setModal(false);
+    setForm({
+      name: "",
+      emoji: "✅",
+      category: "salud"
+    });
+  };
+  var logGym = function logGym() {
+    if (!gymType) return;
+    toggle("h1");
+    setHabitLog(function (p) {
+      return _objectSpread(_objectSpread({}, p), {}, _defineProperty({}, "gym-".concat(t), gymType));
+    });
+  };
+  var getStreak = function getStreak(id) {
+    var s = 0,
+      dd = new Date();
+    while (true) {
+      var k = dd.toISOString().split("T")[0];
+      if ((habitLog[k] || []).includes(id)) {
+        s++;
+        dd.setDate(dd.getDate() - 1);
+      } else break;
+    }
+    return s;
+  };
+  var days7 = Array.from({
+    length: 7
+  }, function (_, i) {
+    var dd = new Date();
+    dd.setDate(dd.getDate() - (6 - i));
+    return dd.toISOString().split("T")[0];
+  });
+  return /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "center",
+      marginBottom: 24
+    }
+  }, /*#__PURE__*/React.createElement("h2", {
+    style: {
+      fontSize: 20,
+      fontWeight: 700
+    }
+  }, "Rutina Diaria & H\xE1bitos"), /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-primary",
+    onClick: function onClick() {
+      return setModal(true);
+    }
+  }, "+ H\xE1bito")), /*#__PURE__*/React.createElement("div", {
+    className: "grid grid-2",
+    style: {
+      marginBottom: 20
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "card"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "card-title"
+  }, "\uD83C\uDFCB\uFE0F Gym Log"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexWrap: "wrap",
+      gap: 6,
+      marginBottom: 12
+    }
+  }, ["Push", "Pull", "Legs", "Cardio", "Full Body"].map(function (g) {
+    return /*#__PURE__*/React.createElement("button", {
+      key: g,
+      className: "gym-type-btn ".concat(gymType === g ? "active" : ""),
+      onClick: function onClick() {
+        return setGT(g);
+      }
+    }, g);
+  })), /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-primary",
+    style: {
+      width: "100%"
+    },
+    onClick: logGym
+  }, "Registrar Gym \u2713"), habitLog["gym-".concat(t)] && /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 10,
+      fontSize: 13,
+      color: "var(--success)"
+    }
+  }, "\u2713 Hoy: ", habitLog["gym-".concat(t)])), /*#__PURE__*/React.createElement("div", {
+    className: "card"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "card-title"
+  }, "\uD83D\uDCCA Semana"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 4,
+      height: 70,
+      alignItems: "flex-end"
+    }
+  }, days7.map(function (dd) {
+    var log = habitLog[dd] || [];
+    var pct = habits.length ? log.filter(function (id) {
+      return habits.find(function (h) {
+        return h.id === id;
+      });
+    }).length / habits.length * 100 : 0;
+    return /*#__PURE__*/React.createElement("div", {
+      key: dd,
+      style: {
+        flex: 1,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        gap: 4,
+        height: "100%"
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        flex: 1,
+        width: "100%",
+        background: "var(--border)",
+        borderRadius: 4,
+        display: "flex",
+        alignItems: "flex-end",
+        overflow: "hidden"
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: "100%",
+        height: "".concat(pct, "%"),
+        background: "var(--success)",
+        transition: "height 600ms",
+        minHeight: pct > 0 ? 2 : 0
+      }
+    })), /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontSize: 10,
+        color: "var(--muted)"
+      }
+    }, new Date(dd + "T12:00").toLocaleDateString("es-MX", {
+      weekday: "narrow"
+    })));
+  })))), /*#__PURE__*/React.createElement("div", {
+    className: "card"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "card-title"
+  }, "\u2705 Checklist de Hoy"), habits.length === 0 ? /*#__PURE__*/React.createElement("div", {
+    className: "empty-state"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "emoji"
+  }, "\uD83C\uDF31"), /*#__PURE__*/React.createElement("p", null, "Agrega h\xE1bitos para comenzar")) : habits.map(function (h) {
+    var done = todayLog.includes(h.id);
+    var streak = getStreak(h.id);
+    return /*#__PURE__*/React.createElement("div", {
+      key: h.id,
+      className: "habit-item"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "habit-check ".concat(done ? "checked" : ""),
+      onClick: function onClick() {
+        return toggle(h.id);
+      }
+    }, done && /*#__PURE__*/React.createElement("span", {
+      style: {
+        color: "#fff",
+        fontSize: 12
+      }
+    }, "\u2713")), /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontSize: 20
+      }
+    }, h.emoji), /*#__PURE__*/React.createElement("div", {
+      style: {
+        flex: 1
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontWeight: 600,
+        fontSize: 14,
+        color: done ? "var(--muted)" : "var(--text)",
+        textDecoration: done ? "line-through" : "none"
+      }
+    }, h.name), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 11,
+        color: "var(--muted)"
+      }
+    }, h.category)), streak > 0 && /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: "flex",
+        alignItems: "center",
+        gap: 4,
+        background: "rgba(245,158,11,0.1)",
+        border: "1px solid rgba(245,158,11,0.3)",
+        padding: "3px 8px",
+        borderRadius: 20
+      }
+    }, /*#__PURE__*/React.createElement("span", null, "\uD83D\uDD25"), /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontSize: 12,
+        fontWeight: 700,
+        color: "var(--warn)",
+        fontFamily: "var(--mono)"
+      }
+    }, streak)), /*#__PURE__*/React.createElement("button", {
+      className: "btn btn-danger btn-sm",
+      onClick: function onClick() {
+        return setHabits(function (p) {
+          return p.filter(function (x) {
+            return x.id !== h.id;
+          });
+        });
+      }
+    }, "\xD7"));
+  })), modal && /*#__PURE__*/React.createElement(Modal, {
+    title: "Nuevo H\xE1bito",
+    onClose: function onClose() {
+      return setModal(false);
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "form-row"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "form-group"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "form-label"
+  }, "Emoji"), /*#__PURE__*/React.createElement("input", {
+    className: "form-input",
+    value: form.emoji,
+    onChange: function onChange(e) {
+      return setForm(function (f) {
+        return _objectSpread(_objectSpread({}, f), {}, {
+          emoji: e.target.value
+        });
+      });
+    },
+    style: {
+      fontSize: 24
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "form-group"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "form-label"
+  }, "Categor\xEDa"), /*#__PURE__*/React.createElement("select", {
+    className: "form-input",
+    value: form.category,
+    onChange: function onChange(e) {
+      return setForm(function (f) {
+        return _objectSpread(_objectSpread({}, f), {}, {
+          category: e.target.value
+        });
+      });
+    }
+  }, /*#__PURE__*/React.createElement("option", {
+    value: "salud"
+  }, "Salud"), /*#__PURE__*/React.createElement("option", {
+    value: "aprendizaje"
+  }, "Aprendizaje"), /*#__PURE__*/React.createElement("option", {
+    value: "focus"
+  }, "Focus"), /*#__PURE__*/React.createElement("option", {
+    value: "social"
+  }, "Social")))), /*#__PURE__*/React.createElement("div", {
+    className: "form-group"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "form-label"
+  }, "Nombre"), /*#__PURE__*/React.createElement("input", {
+    className: "form-input",
+    value: form.name,
+    onChange: function onChange(e) {
+      return setForm(function (f) {
+        return _objectSpread(_objectSpread({}, f), {}, {
+          name: e.target.value
+        });
+      });
+    },
+    placeholder: "Ej: Meditar 10min"
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 8,
+      justifyContent: "flex-end"
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-ghost",
+    onClick: function onClick() {
+      return setModal(false);
+    }
+  }, "Cancelar"), /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-primary",
+    onClick: save
+  }, "Guardar"))));
+}
+
+// ── FOCUS / POMODORO ──────────────────────────────────────────────────────────
+function FocusPage(_ref18) {
+  var _subjects$6;
+  var subjects = _ref18.subjects,
+    focusSessions = _ref18.focusSessions,
+    setFocusSessions = _ref18.setFocusSessions;
+  var _useState33 = useState(false),
+    _useState34 = _slicedToArray(_useState33, 2),
+    running = _useState34[0],
+    setRunning = _useState34[1];
+  var _useState35 = useState("work"),
+    _useState36 = _slicedToArray(_useState35, 2),
+    mode = _useState36[0],
+    setMode = _useState36[1];
+  var _useState37 = useState(25),
+    _useState38 = _slicedToArray(_useState37, 2),
+    workMin = _useState38[0],
+    setWorkMin = _useState38[1];
+  var _useState39 = useState(5),
+    _useState40 = _slicedToArray(_useState39, 2),
+    breakMin = _useState40[0],
+    setBreakMin = _useState40[1];
+  var _useState41 = useState(25 * 60),
+    _useState42 = _slicedToArray(_useState41, 2),
+    seconds = _useState42[0],
+    setSeconds = _useState42[1];
+  var _useState43 = useState(((_subjects$6 = subjects[0]) === null || _subjects$6 === void 0 ? void 0 : _subjects$6.id) || ""),
+    _useState44 = _slicedToArray(_useState43, 2),
+    selSub = _useState44[0],
+    setSelSub = _useState44[1];
+  var _useState45 = useState(false),
+    _useState46 = _slicedToArray(_useState45, 2),
+    showDone = _useState46[0],
+    setShowDone = _useState46[1];
+  var _useState47 = useState(0),
+    _useState48 = _slicedToArray(_useState47, 2),
+    doneDur = _useState48[0],
+    setDoneDur = _useState48[1];
+  var iRef = useRef(null);
+  var total = (mode === "work" ? workMin : breakMin) * 60;
+  var pct = (total - seconds) / total * 100;
+  var circ = 2 * Math.PI * 88;
+  var dash = circ - pct / 100 * circ;
+  useEffect(function () {
+    if (running) {
+      iRef.current = setInterval(function () {
+        setSeconds(function (s) {
+          if (s <= 1) {
+            clearInterval(iRef.current);
+            setRunning(false);
+            if (mode === "work") {
+              setDoneDur(workMin);
+              setShowDone(true);
+            } else {
+              setMode("work");
+              setSeconds(workMin * 60);
+            }
+            return 0;
+          }
+          return s - 1;
+        });
+      }, 1000);
+    }
+    return function () {
+      return clearInterval(iRef.current);
+    };
+  }, [running, mode, workMin]);
+  var logSession = function logSession() {
+    setFocusSessions(function (p) {
+      return [{
+        id: uid(),
+        subjectId: selSub,
+        duration: doneDur,
+        date: today(),
+        time: new Date().toLocaleTimeString("es-MX", {
+          hour: "2-digit",
+          minute: "2-digit"
+        })
+      }].concat(_toConsumableArray(p));
+    });
+    setShowDone(false);
+    setSeconds(workMin * 60);
+    setMode("break");
+  };
+  var days7 = Array.from({
+    length: 7
+  }, function (_, i) {
+    var dd = new Date();
+    dd.setDate(dd.getDate() - (6 - i));
+    return dd.toISOString().split("T")[0];
+  });
+  var weekTotal = focusSessions.filter(function (s) {
+    return days7.includes(s.date);
+  }).reduce(function (a, b) {
+    return a + b.duration;
+  }, 0);
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      maxWidth: 600,
+      margin: "0 auto"
+    }
+  }, /*#__PURE__*/React.createElement("h2", {
+    style: {
+      fontSize: 20,
+      fontWeight: 700,
+      marginBottom: 24,
+      textAlign: "center"
+    }
+  }, "\uD83C\uDF45 Focus Mode"), /*#__PURE__*/React.createElement("div", {
+    className: "card",
+    style: {
+      textAlign: "center",
+      marginBottom: 20
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 8,
+      marginBottom: 20,
+      justifyContent: "center"
+    }
+  }, [["work", "🎯 Trabajo"], ["break", "☕ Descanso"]].map(function (_ref19) {
+    var _ref20 = _slicedToArray(_ref19, 2),
+      m = _ref20[0],
+      l = _ref20[1];
+    return /*#__PURE__*/React.createElement("div", {
+      key: m,
+      className: "tab ".concat(mode === m ? "active" : ""),
+      style: {
+        flex: "none",
+        minWidth: 120
+      },
+      onClick: function onClick() {
+        setMode(m);
+        setSeconds((m === "work" ? workMin : breakMin) * 60);
+        setRunning(false);
+      }
+    }, l);
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "pomodoro-ring"
+  }, /*#__PURE__*/React.createElement("svg", {
+    width: "200",
+    height: "200",
+    viewBox: "0 0 200 200"
+  }, /*#__PURE__*/React.createElement("circle", {
+    cx: "100",
+    cy: "100",
+    r: "88",
+    stroke: "#1B2638",
+    strokeWidth: "8",
+    fill: "none"
+  }), /*#__PURE__*/React.createElement("circle", {
+    cx: "100",
+    cy: "100",
+    r: "88",
+    stroke: mode === "work" ? "#2563EB" : "#22C55E",
+    strokeWidth: "8",
+    fill: "none",
+    strokeDasharray: circ,
+    strokeDashoffset: dash,
+    strokeLinecap: "round",
+    style: {
+      transition: "stroke-dashoffset 1s linear"
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "pomodoro-time"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "time"
+  }, fmtTime(seconds)), /*#__PURE__*/React.createElement("div", {
+    className: "label"
+  }, mode === "work" ? "FOCUS" : "DESCANSO"))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 8,
+      justifyContent: "center",
+      marginBottom: 16
+    }
+  }, !running ? /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-primary",
+    onClick: function onClick() {
+      return setRunning(true);
+    }
+  }, "\u25B6 Iniciar") : /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-ghost",
+    onClick: function onClick() {
+      clearInterval(iRef.current);
+      setRunning(false);
+    }
+  }, "\u23F8 Pausa"), /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-ghost",
+    onClick: function onClick() {
+      clearInterval(iRef.current);
+      setRunning(false);
+      setSeconds(workMin * 60);
+      setMode("work");
+    }
+  }, "\u21BA Reset")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 16,
+      justifyContent: "center",
+      marginBottom: 14
+    }
+  }, /*#__PURE__*/React.createElement("label", {
+    style: {
+      fontSize: 12,
+      color: "var(--muted)"
+    }
+  }, "Work:", /*#__PURE__*/React.createElement("input", {
+    type: "number",
+    value: workMin,
+    min: 1,
+    onChange: function onChange(e) {
+      setWorkMin(+e.target.value);
+      if (!running && mode === "work") setSeconds(+e.target.value * 60);
+    },
+    style: {
+      width: 48,
+      background: "var(--surface)",
+      border: "1px solid var(--border)",
+      borderRadius: 6,
+      padding: "3px 6px",
+      color: "var(--text)",
+      fontSize: 13,
+      marginLeft: 6
+    }
+  }), "min"), /*#__PURE__*/React.createElement("label", {
+    style: {
+      fontSize: 12,
+      color: "var(--muted)"
+    }
+  }, "Break:", /*#__PURE__*/React.createElement("input", {
+    type: "number",
+    value: breakMin,
+    min: 1,
+    onChange: function onChange(e) {
+      setBreakMin(+e.target.value);
+      if (!running && mode === "break") setSeconds(+e.target.value * 60);
+    },
+    style: {
+      width: 48,
+      background: "var(--surface)",
+      border: "1px solid var(--border)",
+      borderRadius: 6,
+      padding: "3px 6px",
+      color: "var(--text)",
+      fontSize: 13,
+      marginLeft: 6
+    }
+  }), "min")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 8,
+      alignItems: "center",
+      justifyContent: "center"
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 12,
+      color: "var(--muted)"
+    }
+  }, "Materia:"), /*#__PURE__*/React.createElement("select", {
+    className: "form-input",
+    style: {
+      width: "auto"
+    },
+    value: selSub,
+    onChange: function onChange(e) {
+      return setSelSub(e.target.value);
+    }
+  }, subjects.map(function (s) {
+    return /*#__PURE__*/React.createElement("option", {
+      key: s.id,
+      value: s.id
+    }, s.name);
+  })))), /*#__PURE__*/React.createElement("div", {
+    className: "card"
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      justifyContent: "space-between",
+      marginBottom: 12
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "card-title",
+    style: {
+      marginBottom: 0
+    }
+  }, "\uD83D\uDCCA Historial"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 13,
+      color: "var(--muted)"
+    }
+  }, "Semana: ", /*#__PURE__*/React.createElement("strong", {
+    style: {
+      color: "var(--accent)",
+      fontFamily: "var(--mono)"
+    }
+  }, weekTotal, " min"))), focusSessions.length === 0 ? /*#__PURE__*/React.createElement("div", {
+    className: "empty-state"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "emoji"
+  }, "\uD83C\uDF45"), /*#__PURE__*/React.createElement("p", null, "No hay sesiones a\xFAn")) : focusSessions.slice(0, 8).map(function (s) {
+    var sub = subjects.find(function (x) {
+      return x.id === s.subjectId;
+    });
+    return /*#__PURE__*/React.createElement("div", {
+      key: s.id,
+      className: "session-item"
+    }, /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontSize: 18
+      }
+    }, "\uD83C\uDF45"), /*#__PURE__*/React.createElement("div", {
+      style: {
+        flex: 1
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 13,
+        fontWeight: 600
+      }
+    }, (sub === null || sub === void 0 ? void 0 : sub.name) || "Sin materia"), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 11,
+        color: "var(--muted)"
+      }
+    }, s.date, " ", s.time)), /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontFamily: "var(--mono)",
+        fontSize: 13,
+        color: "var(--accent)",
+        fontWeight: 700
+      }
+    }, s.duration, "min"));
+  })), showDone && /*#__PURE__*/React.createElement("div", {
+    className: "modal-overlay"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "modal",
+    style: {
+      maxWidth: 360,
+      textAlign: "center"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 48,
+      marginBottom: 12
+    }
+  }, "\uD83C\uDF89"), /*#__PURE__*/React.createElement("h3", {
+    style: {
+      fontSize: 20,
+      fontWeight: 800,
+      marginBottom: 8
+    }
+  }, "\xA1Sesi\xF3n completada!"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      color: "var(--muted)",
+      marginBottom: 20,
+      fontSize: 14
+    }
+  }, doneDur, " minutos de focus"), /*#__PURE__*/React.createElement("div", {
+    className: "form-group"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "form-label"
+  }, "Asignar a materia"), /*#__PURE__*/React.createElement("select", {
+    className: "form-input",
+    value: selSub,
+    onChange: function onChange(e) {
+      return setSelSub(e.target.value);
+    }
+  }, subjects.map(function (s) {
+    return /*#__PURE__*/React.createElement("option", {
+      key: s.id,
+      value: s.id
+    }, s.name);
+  }))), /*#__PURE__*/React.createElement("button", {
+    className: "btn btn-primary",
+    style: {
+      width: "100%",
+      marginTop: 8
+    },
+    onClick: logSession
+  }, "Registrar sesi\xF3n \u2713"))));
+}
+
+// ── NAV CONFIG ────────────────────────────────────────────────────────────────
+var NAV = [{
+  id: "home",
+  label: "Home",
+  icon: "🏠"
+}, {
+  id: "tasks",
+  label: "Tareas",
+  icon: "📋"
+}, {
+  id: "subjects",
+  label: "Materias",
+  icon: "📚"
+}, {
+  id: "notes",
+  label: "Apuntes",
+  icon: "📝"
+}, {
+  id: "calendar",
+  label: "Calendario",
+  icon: "📅"
+}, {
+  id: "habits",
+  label: "Rutina",
+  icon: "💪"
+}, {
+  id: "focus",
+  label: "Focus",
+  icon: "🍅"
+}];
+var PAGE_TITLES = {
+  home: "Dashboard",
+  tasks: "Tareas",
+  subjects: "Materias",
+  notes: "Apuntes",
+  calendar: "Calendario",
+  habits: "Rutina & Hábitos",
+  focus: "Focus Mode"
+};
+
+// ── ROOT APP ──────────────────────────────────────────────────────────────────
+function App() {
+  var _useState49 = useState("home"),
+    _useState50 = _slicedToArray(_useState49, 2),
+    page = _useState50[0],
+    setPage = _useState50[1];
+  var _useState51 = useState(function () {
+      return S.get("tasks", SEED_TASKS);
+    }),
+    _useState52 = _slicedToArray(_useState51, 2),
+    tasks = _useState52[0],
+    setTasksR = _useState52[1];
+  var _useState53 = useState(function () {
+      return S.get("subjects", SEED_SUBJECTS);
+    }),
+    _useState54 = _slicedToArray(_useState53, 2),
+    subs = _useState54[0],
+    setSubsR = _useState54[1];
+  var _useState55 = useState(function () {
+      return S.get("notes", SEED_NOTES);
+    }),
+    _useState56 = _slicedToArray(_useState55, 2),
+    notes = _useState56[0],
+    setNotesR = _useState56[1];
+  var _useState57 = useState(function () {
+      return S.get("habits", SEED_HABITS);
+    }),
+    _useState58 = _slicedToArray(_useState57, 2),
+    habits = _useState58[0],
+    setHabitsR = _useState58[1];
+  var _useState59 = useState(function () {
+      return S.get("habitLog", {});
+    }),
+    _useState60 = _slicedToArray(_useState59, 2),
+    hlog = _useState60[0],
+    setHlogR = _useState60[1];
+  var _useState61 = useState(function () {
+      return S.get("focusSessions", []);
+    }),
+    _useState62 = _slicedToArray(_useState61, 2),
+    focus = _useState62[0],
+    setFocusR = _useState62[1];
+  var _useState63 = useState(""),
+    _useState64 = _slicedToArray(_useState63, 2),
+    gsearch = _useState64[0],
+    setGS = _useState64[1];
+  var _useState65 = useState(false),
+    _useState66 = _slicedToArray(_useState65, 2),
+    showSR = _useState66[0],
+    setShowSR = _useState66[1];
+
+  // Auto-persist wrappers
+  var mkSet = function mkSet(setter, key) {
+    return useCallback(function (val) {
+      setter(function (prev) {
+        var next = typeof val === "function" ? val(prev) : val;
+        S.set(key, next);
+        return next;
+      });
+    }, []);
+  };
+  var setTasks = mkSet(setTasksR, "tasks");
+  var setSubs = mkSet(setSubsR, "subjects");
+  var setNotes = mkSet(setNotesR, "notes");
+  var setHabits = mkSet(setHabitsR, "habits");
+  var setHlog = mkSet(setHlogR, "habitLog");
+  var setFocus = mkSet(setFocusR, "focusSessions");
+
+  // Streak
+  var streak = function () {
+    var s = 0,
+      dd = new Date();
+    while (true) {
+      var k = dd.toISOString().split("T")[0];
+      if (habits.length && (hlog[k] || []).filter(function (id) {
+        return habits.find(function (h) {
+          return h.id === id;
+        });
+      }).length > 0) {
+        s++;
+        dd.setDate(dd.getDate() - 1);
+      } else break;
+    }
+    return s;
+  }();
+
+  // Search results
+  var sr = gsearch.length > 1 ? [].concat(_toConsumableArray(tasks.filter(function (t) {
+    return t.title.toLowerCase().includes(gsearch.toLowerCase());
+  }).map(function (t) {
+    return {
+      type: "task",
+      item: t
+    };
+  })), _toConsumableArray(notes.filter(function (n) {
+    return n.title.toLowerCase().includes(gsearch.toLowerCase()) || n.content.toLowerCase().includes(gsearch.toLowerCase());
+  }).map(function (n) {
+    return {
+      type: "note",
+      item: n
+    };
+  })), _toConsumableArray(subs.filter(function (s) {
+    return s.name.toLowerCase().includes(gsearch.toLowerCase());
+  }).map(function (s) {
+    return {
+      type: "subject",
+      item: s
+    };
+  }))).slice(0, 8) : [];
+  return /*#__PURE__*/React.createElement("div", {
+    className: "app"
+  }, /*#__PURE__*/React.createElement("aside", {
+    className: "sidebar"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "sidebar-logo"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "sidebar-logo-icon"
+  }, "\uD83C\uDF93"), /*#__PURE__*/React.createElement("div", {
+    className: "sidebar-logo-text"
+  }, "StudyOS")), /*#__PURE__*/React.createElement("div", {
+    className: "nav-section"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "nav-label"
+  }, "Principal"), NAV.map(function (n) {
+    return /*#__PURE__*/React.createElement("div", {
+      key: n.id,
+      className: "nav-item ".concat(page === n.id ? "active" : ""),
+      onClick: function onClick() {
+        return setPage(n.id);
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "icon"
+    }, n.icon), /*#__PURE__*/React.createElement("span", null, n.label));
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "sidebar-streak"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "streak-card"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "streak-label"
+  }, "\uD83D\uDD25 Racha actual"), /*#__PURE__*/React.createElement("div", {
+    className: "streak-val"
+  }, streak, " d\xEDas"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      color: "var(--muted)",
+      marginTop: 4
+    }
+  }, "\xA1Sigue as\xED!")))), /*#__PURE__*/React.createElement("div", {
+    className: "main"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "topbar"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "topbar-title"
+  }, PAGE_TITLES[page]), /*#__PURE__*/React.createElement("div", {
+    className: "search-box"
+  }, /*#__PURE__*/React.createElement("span", null, "\uD83D\uDD0D"), /*#__PURE__*/React.createElement("input", {
+    value: gsearch,
+    onChange: function onChange(e) {
+      setGS(e.target.value);
+      setShowSR(true);
+    },
+    onFocus: function onFocus() {
+      return setShowSR(true);
+    },
+    onBlur: function onBlur() {
+      return setTimeout(function () {
+        return setShowSR(false);
+      }, 200);
+    },
+    placeholder: "Buscar tareas, apuntes..."
+  }), showSR && sr.length > 0 && /*#__PURE__*/React.createElement("div", {
+    className: "search-dropdown"
+  }, sr.map(function (r, i) {
+    return /*#__PURE__*/React.createElement("div", {
+      key: i,
+      className: "search-result-item",
+      onMouseDown: function onMouseDown() {
+        setPage(r.type === "task" ? "tasks" : r.type === "note" ? "notes" : "subjects");
+        setGS("");
+      }
+    }, /*#__PURE__*/React.createElement("span", null, r.type === "task" ? "📋" : r.type === "note" ? "📝" : "📚"), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 13,
+        fontWeight: 600
+      }
+    }, r.item.title || r.item.name), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 11,
+        color: "var(--muted)",
+        textTransform: "capitalize"
+      }
+    }, r.type)));
+  }))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 6,
+      background: "rgba(245,158,11,0.1)",
+      border: "1px solid rgba(245,158,11,0.3)",
+      padding: "6px 12px",
+      borderRadius: 20,
+      flexShrink: 0
+    }
+  }, /*#__PURE__*/React.createElement("span", null, "\uD83D\uDD25"), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 13,
+      fontWeight: 700,
+      color: "var(--warn)",
+      fontFamily: "var(--mono)"
+    }
+  }, streak, "d"))), /*#__PURE__*/React.createElement("div", {
+    className: "content"
+  }, page === "home" && /*#__PURE__*/React.createElement(Dashboard, {
+    tasks: tasks,
+    subjects: subs,
+    habits: habits,
+    habitLog: hlog,
+    focusSessions: focus
+  }), page === "tasks" && /*#__PURE__*/React.createElement(TasksPage, {
+    tasks: tasks,
+    setTasks: setTasks,
+    subjects: subs
+  }), page === "subjects" && /*#__PURE__*/React.createElement(SubjectsPage, {
+    subjects: subs,
+    setSubjects: setSubs,
+    tasks: tasks
+  }), page === "notes" && /*#__PURE__*/React.createElement(NotesPage, {
+    notes: notes,
+    setNotes: setNotes,
+    subjects: subs
+  }), page === "calendar" && /*#__PURE__*/React.createElement(CalendarPage, {
+    tasks: tasks,
+    subjects: subs
+  }), page === "habits" && /*#__PURE__*/React.createElement(HabitsPage, {
+    habits: habits,
+    setHabits: setHabits,
+    habitLog: hlog,
+    setHabitLog: setHlog
+  }), page === "focus" && /*#__PURE__*/React.createElement(FocusPage, {
+    subjects: subs,
+    focusSessions: focus,
+    setFocusSessions: setFocus
+  }))));
+}
+ReactDOM.createRoot(document.getElementById("root")).render(/*#__PURE__*/React.createElement(App, null));
+
+</script>
+</body>
+</html>
